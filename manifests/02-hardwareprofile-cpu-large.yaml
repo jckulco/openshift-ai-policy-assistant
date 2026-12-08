@@ -1,0 +1,27 @@
+# El perfil por defecto (max 4 CPU / 8 GiB) provoca OOMKilled con Granite 2B + vLLM CPU.
+apiVersion: infrastructure.opendatahub.io/v1
+kind: HardwareProfile
+metadata:
+  name: cpu-large
+  namespace: redhat-ods-applications
+  annotations:
+    opendatahub.io/display-name: "CPU Large (8 CPU / 16 GiB)"
+    opendatahub.io/description: "Perfil para LLM pequenos en CPU con vLLM"
+    opendatahub.io/disabled: "false"
+    opendatahub.io/dashboard-feature-visibility: '[]'
+  labels:
+    app.opendatahub.io/hardwareprofile: "true"
+spec:
+  identifiers:
+    - displayName: CPU
+      identifier: cpu
+      resourceType: CPU
+      minCount: 1
+      defaultCount: 8
+      maxCount: 12
+    - displayName: Memory
+      identifier: memory
+      resourceType: Memory
+      minCount: 2Gi
+      defaultCount: 16Gi
+      maxCount: 24Gi

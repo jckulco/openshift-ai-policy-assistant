@@ -1,0 +1,57 @@
+# Alternativa por YAML al asistente de despliegue del dashboard.
+# IMPORTANTE: la imagen del ServingRuntime debe copiarse de la plantilla instalada en TU cluster:
+#   oc get template -n redhat-ods-applications -o yaml | grep -A3 -i vllm-cpu
+# Usa preferentemente la ruta del dashboard (docs/04) y este archivo solo como referencia/respaldo.
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: granite-3-1-2b-instruct
+  namespace: asistente-de-politicas
+  annotations:
+    openshift.io/display-name: "vLLM CPU (x86)"
+  labels:
+    opendatahub.io/dashboard: "true"
+spec:
+  supportedModelFormats:
+    - name: vLLM
+      autoSelect: true
+  containers:
+    - name: kserve-container
+      image: REEMPLAZA_CON_IMAGEN_DE_LA_PLANTILLA   # registry.redhat.io/rhaii/vllm-cpu-rhel9@sha256:...
+      args:
+        - --model=/mnt/models
+        - --served-model-name=granite-3-1-2b-instruct
+        - --max-model-len=4096
+        - --port=8080
+      env:
+        - name: VLLM_CPU_KVCACHE_SPACE
+          value: "2"
+      ports:
+        - containerPort: 8080
+          protocol: TCP
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: granite-3-1-2b-instruct
+  namespace: asistente-de-politicas
+  annotations:
+    serving.kserve.io/deploymentMode: RawDeployment
+    security.opendatahub.io/enable-auth: "true"
+    opendatahub.io/hardware-profile-name: cpu-large
+    opendatahub.io/hardware-profile-namespace: redhat-ods-applications
+  labels:
+    opendatahub.io/dashboard: "true"
+    networking.knative.dev/visibility: exposed
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    model:
+      modelFormat:
+        name: vLLM
+      runtime: granite-3-1-2b-instruct
+      storageUri: hf://ibm-granite/granite-3.1-2b-instruct
+      resources:
+        requests: {cpu: "8", memory: 16Gi}
+        limits: {cpu: "8", memory: 16Gi}

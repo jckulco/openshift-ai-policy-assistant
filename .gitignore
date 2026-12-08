@@ -1,0 +1,8 @@
+.env
+*.token
+token*
+kubeconfig*
+assistant/results/resultados_*.txt
+__pycache__/
+*.pyc
+.bob/
